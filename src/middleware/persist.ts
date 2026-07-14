@@ -15,6 +15,15 @@ export type StorageValue<S> = {
   version?: number
 }
 
+const hasStorageMethods = (
+  storage: unknown,
+): storage is Pick<StateStorage, 'getItem' | 'setItem' | 'removeItem'> =>
+  !!storage &&
+  typeof storage === 'object' &&
+  typeof (storage as StateStorage).getItem === 'function' &&
+  typeof (storage as StateStorage).setItem === 'function' &&
+  typeof (storage as StateStorage).removeItem === 'function'
+
 export interface PersistStorage<S, R = unknown> {
   getItem: (
     name: string,
@@ -37,6 +46,9 @@ export function createJSONStorage<S, R = unknown>(
     storage = getStorage()
   } catch {
     // prevent error if the storage is not defined (e.g. when server side rendering a page)
+    return
+  }
+  if (!hasStorageMethods(storage)) {
     return
   }
   const persistStorage: PersistStorage<S, R> = {

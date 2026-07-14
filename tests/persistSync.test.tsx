@@ -95,6 +95,23 @@ describe('persist middleware with sync configuration', () => {
     expect(spy).toBeCalledWith(undefined, new Error('getItem error'))
   })
 
+  it('falls back when createJSONStorage receives an incomplete storage object', () => {
+    const useBoundStore = create(
+      persist(() => ({ count: 0 }), {
+        name: 'test-storage',
+        storage: createJSONStorage(() => ({} as any)),
+      }),
+    )
+
+    expect(useBoundStore.getState()).toEqual({ count: 0 })
+
+    expect(() => {
+      useBoundStore.setState({ count: 1 })
+    }).not.toThrow()
+
+    expect(useBoundStore.getState()).toEqual({ count: 1 })
+  })
+
   it('can persist state', () => {
     const { storage, setItemSpy } = createPersistentStore(null)
 
